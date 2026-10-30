@@ -3,166 +3,120 @@ package geo
 import (
 	"container/heap"
 	"errors"
-
-	"urfunavigator/index/models"
-
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"math"
+	"urfunavigator/index/models"
 )
 
 type searchNode struct {
-	pointID bson.ObjectID
-	fScore  float64
-	index   int
+	id     int
+	fScore float64
 }
-
 type openSet []*searchNode
 
-func (nodes openSet) Len() int { return len(nodes) }
-
-func (nodes openSet) Less(i, j int) bool { return nodes[i].fScore < nodes[j].fScore }
-
-func (nodes openSet) Swap(i, j int) {
-	nodes[i], nodes[j] = nodes[j], nodes[i]
-	nodes[i].index = i
-	nodes[j].index = j
+func (q openSet) Len() int           { return len(q) }
+func (q openSet) Less(i, j int) bool { return q[i].fScore < q[j].fScore }
+func (q openSet) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+func (q *openSet) Push(v any)        { *q = append(*q, v.(*searchNode)) }
+func (q *openSet) Pop() any {
+	old := *q
+	n := old[len(old)-1]
+	old[len(old)-1] = nil
+	*q = old[:len(old)-1]
+	return n
 }
 
-func (nodes *openSet) Push(value any) {
-	node := value.(*searchNode)
-	node.index = len(*nodes)
-	*nodes = append(*nodes, node)
-}
-
-func (nodes *openSet) Pop() any {
-	current := *nodes
-	lastIndex := len(current) - 1
-	node := current[lastIndex]
-	current[lastIndex] = nil
-	node.index = -1
-	*nodes = current[:lastIndex]
-	return node
-}
-
+// Dense indexes replace per-vertex maps only. Costs, heuristic, lazy loading,
+// duplicate queue entries and the closed-vertex policy match the original A*.
 func astarSearch(env *pathEnvironment, start, end models.GraphPoint) ([]models.GraphPoint, error) {
 	if start.BuildingId != end.BuildingId {
 		return nil, errors.New("building ids of start and end point must be equal")
 	}
-
 	if err := env.seed(start, end); err != nil {
 		return nil, err
 	}
-
-	startID := start.GetID()
-	endID := end.GetID()
-
-	if startID == endID {
+	if start.GetID() == end.GetID() {
 		return []models.GraphPoint{start}, nil
 	}
-
 	endElevation, err := env.elevation(end.FloorId)
 	if err != nil {
 		return nil, err
 	}
-
-	gScore := map[bson.ObjectID]float64{startID: 0}
-	cameFrom := make(map[bson.ObjectID]bson.ObjectID)
-	closed := make(map[bson.ObjectID]struct{})
-
-	open := openSet{}
+	capacity := len(env.points)
+	indexes := make(map[bson.ObjectID]int, capacity)
+	ids := make([]bson.ObjectID, 0, capacity)
+	distances := make([]float64, 0, capacity)
+	parents := make([]int, 0, capacity)
+	closed := make([]bool, 0, capacity)
+	add := func(id bson.ObjectID) int {
+		if i, ok := indexes[id]; ok {
+			return i
+		}
+		i := len(ids)
+		indexes[id] = i
+		ids = append(ids, id)
+		distances = append(distances, math.Inf(1))
+		parents = append(parents, -1)
+		closed = append(closed, false)
+		return i
+	}
+	startIndex := add(start.GetID())
+	distances[startIndex] = 0
 	startElevation, err := env.elevation(start.FloorId)
 	if err != nil {
 		return nil, err
 	}
-
-	heap.Push(&open, &searchNode{
-		pointID: startID,
-		fScore:  heuristic(start, end, startElevation, endElevation),
-	})
-
-	for open.Len() > 0 {
-		currentID := heap.Pop(&open).(*searchNode).pointID
-		if _, seen := closed[currentID]; seen {
+	q := openSet{}
+	heap.Push(&q, &searchNode{id: startIndex, fScore: heuristic(start, end, startElevation, endElevation)})
+	for len(q) > 0 {
+		current := heap.Pop(&q).(*searchNode).id
+		if closed[current] {
 			continue
 		}
-		closed[currentID] = struct{}{}
-
-		if currentID == endID {
-			return rebuildPath(env, cameFrom, startID, endID)
+		closed[current] = true
+		if ids[current] == end.GetID() {
+			path := make([]models.GraphPoint, 0)
+			for i := current; i >= 0; i = parents[i] {
+				p, err := env.point(ids[i])
+				if err != nil {
+					return nil, err
+				}
+				path = append(path, p)
+			}
+			reversePoints(path)
+			return path, nil
 		}
-
-		currentPoint, err := env.point(currentID)
+		point, err := env.point(ids[current])
 		if err != nil {
 			return nil, err
 		}
-
-		currentElevation, err := env.elevation(currentPoint.FloorId)
+		elevation, err := env.elevation(point.FloorId)
 		if err != nil {
 			return nil, err
 		}
-
-		neighbours, err := env.neighbours(currentPoint)
+		neighbours, err := env.neighbours(point)
 		if err != nil {
 			return nil, err
 		}
-
-		for _, nextPoint := range neighbours {
-			nextID := nextPoint.GetID()
-			if _, seen := closed[nextID]; seen {
+		for _, next := range neighbours {
+			i := add(next.GetID())
+			if closed[i] {
 				continue
 			}
-
-			nextElevation, err := env.elevation(nextPoint.FloorId)
+			nextElevation, err := env.elevation(next.FloorId)
 			if err != nil {
 				return nil, err
 			}
-
-			stepCost := moveCost(currentPoint, nextPoint, currentElevation, nextElevation)
-			tentativeG := gScore[currentID] + stepCost
-			if existing, ok := gScore[nextID]; ok && tentativeG >= existing {
+			candidate := distances[current] + moveCost(point, next, elevation, nextElevation)
+			if candidate >= distances[i] {
 				continue
 			}
-
-			cameFrom[nextID] = currentID
-			gScore[nextID] = tentativeG
-			heap.Push(&open, &searchNode{
-				pointID: nextID,
-				fScore:  tentativeG + heuristic(nextPoint, end, nextElevation, endElevation),
-			})
+			parents[i] = current
+			distances[i] = candidate
+			heap.Push(&q, &searchNode{id: i, fScore: candidate + heuristic(next, end, nextElevation, endElevation)})
 		}
 	}
-
 	return nil, errors.New("path not found")
-}
-
-func rebuildPath(
-	env *pathEnvironment,
-	cameFrom map[bson.ObjectID]bson.ObjectID,
-	startID bson.ObjectID,
-	endID bson.ObjectID,
-) ([]models.GraphPoint, error) {
-	path := make([]models.GraphPoint, 0)
-	currentID := endID
-
-	for {
-		point, err := env.point(currentID)
-		if err != nil {
-			return nil, err
-		}
-
-		path = append(path, point)
-		if currentID == startID {
-			break
-		}
-
-		previousID, ok := cameFrom[currentID]
-		if !ok {
-			return nil, errors.New("path reconstruction failed")
-		}
-		currentID = previousID
-	}
-
-	reversePoints(path)
-	return path, nil
 }
 
 func reversePoints(path []models.GraphPoint) {
