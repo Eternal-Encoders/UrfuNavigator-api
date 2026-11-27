@@ -35,7 +35,8 @@ type MediaDeleteBody struct {
 
 type MediaUploadBody struct {
 	Filename string `json:"filename"`
-	Image    []byte `json:"image"`
+	// SVG file bytes. JSON is a base64 string, which is how Go encodes []byte.
+	Image []byte `json:"image" swaggertype:"string" format:"byte" example:"PHN2Zy8+"`
 }
 
 // Points Find
@@ -50,21 +51,22 @@ type SearchQuery struct {
 
 // Auth
 type LoginRequest struct {
-	Login    string `json:"login"`
-	Password string `json:"password"`
+	Login    string `json:"login" validate:"required"`
+	Password string `json:"password" validate:"required" format:"password"`
 }
 
 // Admin Users
 type CreateUserRequest struct {
 	DisplayableName string   `json:"displayableName"`
-	Login           string   `json:"login"`
-	Password        string   `json:"password"`
+	Login           string   `json:"login" validate:"required"`
+	Password        string   `json:"password" validate:"required" format:"password"`
 	Role            UserRole `json:"role"`
 }
 
 type UpdateUserRequest struct {
-	DisplayableName *string   `json:"displayableName,omitempty"`
-	Login           *string   `json:"login,omitempty"`
-	Password        *string   `json:"password,omitempty"`
-	Role            *UserRole `json:"role,omitempty"`
+	DisplayableName *string `json:"displayableName,omitempty"`
+	Login           *string `json:"login,omitempty"`
+	// Omitted or empty leaves the stored password unchanged.
+	Password *string   `json:"password,omitempty" format:"password"`
+	Role     *UserRole `json:"role,omitempty"`
 }

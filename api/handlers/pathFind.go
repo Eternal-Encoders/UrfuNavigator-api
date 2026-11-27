@@ -8,6 +8,7 @@ import (
 
 // PathHandler returns a path between two point ObjectIDs.
 // @Summary Find path between two points
+// @Description result maps a building id to a floor id to segments. Each segment is an ordered array of public graph points. A missing point is 500 with plain text.
 // @Tags routing
 // @Produce json
 // @Param from query string true "Start point ObjectID"

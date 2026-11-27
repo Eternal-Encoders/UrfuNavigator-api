@@ -35,6 +35,7 @@ func NewAPI(
 
 // MainHandler health check.
 // @Summary Health check
+// @Description Plain text OK. Mounted at {DEFAULT_PATH}/. DEFAULT_PATH is often empty, which makes this path /.
 // @Produce plain
 // @Success 200 {string} string "OK"
 // @Router / [get]
@@ -81,7 +82,7 @@ func (s *API) Run(dataService models.DataService, jwtCfg auth.Config) error {
 	admin := app.Group("/admin_api", auth.RequireJWT(jwtCfg), auth.RequireAdminRole())
 
 	// Icons
-	admin.Get("/icons/:icon", handlers.ObjectHandler(dataService))
+	admin.Get("/icons/:icon", handlers.AdminObjectHandler(dataService))
 	admin.Delete("/delete_icon", handlers.DeleteObjectHandler(dataService))
 	admin.Post("/upload_icon", handlers.UploadObjectHandler(dataService))
 

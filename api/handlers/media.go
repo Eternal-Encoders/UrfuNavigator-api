@@ -11,12 +11,11 @@ import (
 // @Summary Get building icon presigned URL
 // @Tags media
 // @Produce json
-// @Param icon path string true "Icon filename, must end with .svg"
+// @Param icon path string true "Icon filename, must end with .svg and must not contain a path separator"
 // @Success 200 {object} models.BuildingIconResponse
-// @Failure 400 {string} string
-// @Failure 404 {string} string
+// @Failure 400 {string} string "plain text"
+// @Failure 404 {string} string "plain text"
 // @Router /api/icons/{icon} [get]
-// @Router /admin_api/icons/{icon} [get]
 func ObjectHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		iconName := c.Params("icon")
@@ -40,18 +39,34 @@ func ObjectHandler(services models.DataService) fiber.Handler {
 	}
 }
 
+// AdminObjectHandler is the authenticated copy of ObjectHandler.
+// @Summary Get building icon presigned URL
+// @Tags media
+// @Produce json
+// @Security BearerAuth
+// @Param icon path string true "Icon filename, must end with .svg and must not contain a path separator"
+// @Success 200 {object} models.BuildingIconResponse
+// @Failure 400 {string} string "plain text"
+// @Failure 401 {string} string "plain text"
+// @Failure 403 {string} string "plain text"
+// @Failure 404 {string} string "plain text"
+// @Router /admin_api/icons/{icon} [get]
+func AdminObjectHandler(services models.DataService) fiber.Handler {
+	return ObjectHandler(services)
+}
+
 // DeleteObjectHandler removes a building icon from object storage.
 // @Summary Delete building icon SVG
 // @Tags admin-media
 // @Accept json
 // @Produce plain
 // @Security BearerAuth
-// @Param icon body models.MediaDeleteBody true "Icon filename, must end with .svg"
+// @Param icon body models.MediaDeleteBody true "Icon filename, must end with .svg and must not contain a path separator"
 // @Success 200 {string} string "ok"
-// @Failure 400 {string} string
-// @Failure 401 {string} string
-// @Failure 403 {string} string
-// @Router /api/delete_icon [delete]
+// @Failure 400 {string} string "plain text"
+// @Failure 401 {string} string "plain text"
+// @Failure 403 {string} string "plain text"
+// @Router /admin_api/delete_icon [delete]
 func DeleteObjectHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		var body models.MediaDeleteBody
@@ -81,12 +96,12 @@ func DeleteObjectHandler(services models.DataService) fiber.Handler {
 // @Accept json
 // @Produce plain
 // @Security BearerAuth
-// @Param icon body models.MediaUploadBody true "Icon filename and byte array data"
+// @Param icon body models.MediaUploadBody true "Icon filename and base64 SVG bytes"
 // @Success 200 {string} string "ok"
-// @Failure 400 {string} string
-// @Failure 401 {string} string
-// @Failure 403 {string} string
-// @Router /api/upload_icon [post]
+// @Failure 400 {string} string "plain text"
+// @Failure 401 {string} string "plain text"
+// @Failure 403 {string} string "plain text"
+// @Router /admin_api/upload_icon [post]
 func UploadObjectHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		var body models.MediaUploadBody

@@ -8,12 +8,13 @@ import (
 
 // FloorHandler returns floor layout with resolved rooms, services, and graph points.
 // @Summary Get floor layout
+// @Description A missing floor is 500 with plain text. Room and service shape objects use the ShapeDocument fields selected by type.
 // @Tags floors
 // @Produce json
 // @Param id query string true "Floor ObjectID"
 // @Success 200 {object} models.FloorDetailResponse
-// @Failure 400 {string} string "Bad request"
-// @Failure 500 {string} string "Server error"
+// @Failure 400 {string} string "plain text"
+// @Failure 500 {string} string "plain text"
 // @Router /api/floor [get]
 func FloorHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {

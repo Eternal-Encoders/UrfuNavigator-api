@@ -1,14 +1,19 @@
 // @title UrfuNavigator API
 // @version 1.0
 // @description Campus navigation API: floors, buildings, points, search, routing, and admin CRUD.
-// @host 127.0.0.1:5000
+// @description This file does not set a host. Call the deployed base URL. A local process listens on 127.0.0.1:5000. There is no global API prefix. Health is GET {DEFAULT_PATH}/. DEFAULT_PATH is often empty, so that path is /.
+// @description Error bodies are plain text, not a JSON object. Success JSON is camelCase. ObjectIDs are 24-character hex strings. Timestamps are RFC3339.
+// @description The Authorization header value is "Bearer <jwt>", including the Bearer prefix. POST /api/login and /admin_api allow roles writer and admine. Role reader receives 403. The spellings admine and dinning are the stored values.
+// @description Public building and floor reads expand linked documents and return a presigned icon URL. Admin reads return stored documents: id lists, the icon filename, and audit fields.
+// @description On GET /api/search, buildingId and floorId change result order and do not filter. GET /api/path returns result as building id, then floor id, then segments of points.
+// @description A missing public building, floor, or point is 500 with a plain-text message. 404 on a public building means an icon file is missing.
 // @BasePath /
 // @schemes http https
 //
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization
-// @description JWT Bearer token. Example: Bearer eyJhbGciOiJIUzI1NiIs...
+// @description Full header value, including the Bearer prefix. Example: Bearer eyJhbGciOiJIUzI1NiIs...
 //
 //go:generate go run github.com/swaggo/swag/cmd/swag@latest init -g main.go -d . -o ./docs --parseInternal
 package main

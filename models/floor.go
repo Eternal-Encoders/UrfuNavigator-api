@@ -8,20 +8,25 @@ type LinearGps struct {
 	A  float64 `bson:"a" json:"a"`
 }
 
-type PointGps[T any] struct {
-	X T `bson:"x" json:"x"`
-	Y T `bson:"y" json:"y"`
+type GpsPoint struct {
+	X float64 `bson:"x" json:"x"`
+	Y float64 `bson:"y" json:"y"`
+}
+
+type LinearMapping struct {
+	X LinearGps `bson:"x" json:"x"`
+	Y LinearGps `bson:"y" json:"y"`
 }
 
 type StabilForceGps struct {
-	Point PointGps[float64] `bson:"point" json:"point"`
-	Force PointGps[float64] `bson:"force" json:"force"`
+	Point GpsPoint `bson:"point" json:"point"`
+	Force GpsPoint `bson:"force" json:"force"`
 }
 
 type FloorGps struct {
-	Altitude float64             `bson:"altitude" json:"altitude"`
-	Linear   PointGps[LinearGps] `bson:"linear" json:"linear"`
-	Forces   []StabilForceGps    `bson:"forces" json:"forces"`
+	Altitude float64          `bson:"altitude" json:"altitude"`
+	Linear   LinearMapping    `bson:"linear" json:"linear"`
+	Forces   []StabilForceGps `bson:"forces" json:"forces"`
 }
 
 type Floor struct {

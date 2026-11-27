@@ -18,14 +18,14 @@ type Week struct {
 	Sunday    WeekTime `bson:"sunday" json:"sunday"`
 }
 
-type Transaltion struct {
+type Translation struct {
 	Language string `bson:"language" json:"language"`
 	Value    string `bson:"value" json:"value"`
 }
 
 type PointName struct {
 	Name         string        `bson:"name" json:"name"`
-	Translations []Transaltion `bson:"translations" json:"translations"`
+	Translations []Translation `bson:"translations" json:"translations"`
 }
 
 type GraphPoint struct {

@@ -59,6 +59,33 @@ type AnyShape struct {
 	Shape
 }
 
+// ShapeDocument is the JSON object AnyShape marshals. type selects the other fields.
+// point: x, y.
+// rectangle: x, y, width, height.
+// poly: x, y, points (each point has type, x, y).
+// container: x, y, width, height, alignX, alignY, children.
+// text: x, y, alignX, alignY, text.
+// icon: x, y, width, height, icon (filename).
+// door: wallId, length, offset.
+// alignX is LEFT, RIGHT, or CENTER. alignY is TOP, BOTTOM, or CENTER.
+type ShapeDocument struct {
+	// Selects the other fields. point: x, y. rectangle: x, y, width, height. poly: x, y, points. container: x, y, width, height, alignX, alignY, children. text: x, y, alignX, alignY, text. icon: x, y, width, height, icon. door: wallId, length, offset. alignX is LEFT, RIGHT, or CENTER. alignY is TOP, BOTTOM, or CENTER.
+	Type     ShapeType       `json:"type"`
+	X        float64         `json:"x,omitempty"`
+	Y        float64         `json:"y,omitempty"`
+	Width    float64         `json:"width,omitempty"`
+	Height   float64         `json:"height,omitempty"`
+	Points   []PointShape    `json:"points,omitempty"`
+	AlignX   string          `json:"alignX,omitempty" enums:"LEFT,RIGHT,CENTER"`
+	AlignY   string          `json:"alignY,omitempty" enums:"TOP,BOTTOM,CENTER"`
+	Children []ShapeDocument `json:"children,omitempty"`
+	Text     string          `json:"text,omitempty"`
+	Icon     string          `json:"icon,omitempty"`
+	WallId   int32           `json:"wallId,omitempty"`
+	Length   float64         `json:"length,omitempty"`
+	Offset   float64         `json:"offset,omitempty"`
+}
+
 func (a *AnyShape) decode(typeName string, decode func(any) error) error {
 	ctor, ok := shapeRegistry[typeName]
 	if !ok {

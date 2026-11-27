@@ -57,13 +57,14 @@ func toBuildingResponse(
 
 // BuildingHandler returns a single building with resolved icon.
 // @Summary Get building
+// @Description 404 means the building icon is missing. A missing building is 500 with plain text.
 // @Tags buildings
 // @Produce json
 // @Param id query string true "Building ObjectID"
 // @Success 200 {object} models.BuildingResponse
-// @Failure 400 {string} string
-// @Failure 404 {string} string
-// @Failure 500 {string} string
+// @Failure 400 {string} string "plain text"
+// @Failure 404 {string} string "plain text"
+// @Failure 500 {string} string "plain text"
 // @Router /api/building [get]
 func BuildingHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {
@@ -127,11 +128,12 @@ func BuildingHandler(services models.DataService) fiber.Handler {
 
 // BuildingsHandler lists all buildings with resolved icons.
 // @Summary List buildings
+// @Description 404 means one or more building icons are missing. A store failure is 500 with plain text.
 // @Tags buildings
 // @Produce json
 // @Success 200 {array} models.BuildingResponse
-// @Failure 404 {string} string
-// @Failure 500 {string} string
+// @Failure 404 {string} string "plain text"
+// @Failure 500 {string} string "plain text"
 // @Router /api/buildings [get]
 func BuildingsHandler(services models.DataService) fiber.Handler {
 	return func(c fiber.Ctx) error {

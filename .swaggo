@@ -1,0 +1,2 @@
+// AnyShape marshals to a flat object. Swag only sees the embedded interface.
+replace urfunavigator/index/models.AnyShape urfunavigator/index/models.ShapeDocument

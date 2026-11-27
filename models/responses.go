@@ -16,8 +16,8 @@ type EntityResponse struct {
 type AdminEntityResponse struct {
 	Id              bson.ObjectID `json:"id"`
 	DisplayableName string        `json:"displayableName"`
-	CreatedAt       time.Time     `json:"createdAt"`
-	UpdatedAt       time.Time     `json:"updatedAt"`
+	CreatedAt       time.Time     `json:"createdAt" format:"date-time"`
+	UpdatedAt       time.Time     `json:"updatedAt" format:"date-time"`
 	Author          bson.ObjectID `json:"author"`
 	LastUpdatedBy   bson.ObjectID `json:"lastUpdatedBy"`
 }
@@ -30,7 +30,7 @@ type BuildingGpsResponse struct {
 type BuildingIconResponse struct {
 	Name      string    `json:"name"`
 	URL       string    `json:"url"`
-	ExpiresAt time.Time `json:"expiresAt"`
+	ExpiresAt time.Time `json:"expiresAt" format:"date-time"`
 }
 
 type BuildingColorThemeResponse struct {
@@ -112,10 +112,10 @@ type ServiceResponse struct {
 
 type PointNameResponse struct {
 	Name         string                `json:"name"`
-	Translations []TransaltionResponse `json:"translations"`
+	Translations []TranslationResponse `json:"translations"`
 }
 
-type TransaltionResponse struct {
+type TranslationResponse struct {
 	Language string `json:"language"`
 	Value    string `json:"value"`
 }
@@ -311,15 +311,15 @@ func ToServiceResponse(service Service) ServiceResponse {
 	}
 }
 
-func ToNameTranslationResponse(translation Transaltion) TransaltionResponse {
-	return TransaltionResponse{
+func ToNameTranslationResponse(translation Translation) TranslationResponse {
+	return TranslationResponse{
 		Language: translation.Language,
 		Value:    translation.Value,
 	}
 }
 
 func ToPointNameResponse(name PointName) PointNameResponse {
-	translations := make([]TransaltionResponse, len(name.Translations))
+	translations := make([]TranslationResponse, len(name.Translations))
 	for i, translation := range name.Translations {
 		translations[i] = ToNameTranslationResponse(translation)
 	}
@@ -428,7 +428,7 @@ func ToPathResultResponse(path map[bson.ObjectID]map[bson.ObjectID][][]GraphPoin
 
 type LoginResponse struct {
 	Token     string    `json:"token"`
-	ExpiresAt time.Time `json:"expiresAt"`
+	ExpiresAt time.Time `json:"expiresAt" format:"date-time"`
 	Login     string    `json:"login"`
 	Role      UserRole  `json:"role"`
 }

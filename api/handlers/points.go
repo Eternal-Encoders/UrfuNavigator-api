@@ -117,8 +117,8 @@ func PointIdHandler(services models.DataService) fiber.Handler {
 // @Param length query int false "Page size (1–40, default 40)"
 // @Param offset query int false "Matches to skip after filtering (default 0)"
 // @Param type query string false "Keep points whose types contain this value"
-// @Param buildingId query string false "Rank this building after the requested floor"
-// @Param floorId query string false "Rank this floor first"
+// @Param buildingId query string false "ObjectID used only to order results: after the requested floor, before other buildings. Does not filter."
+// @Param floorId query string false "ObjectID used only to order results: this floor is first. Does not filter."
 // @Success 200 {array} models.GraphPointResponse
 // @Failure 400 {string} string
 // @Failure 500 {string} string

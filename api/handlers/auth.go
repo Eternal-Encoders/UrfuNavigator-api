@@ -9,6 +9,7 @@ import (
 
 // LoginHandler authenticates an admin user and returns a JWT bearer token.
 // @Summary Admin login
+// @Description Returns a token for roles writer and admine. Role reader receives 403. Send the token as Authorization: Bearer <token>.
 // @Tags auth
 // @Accept json
 // @Produce json

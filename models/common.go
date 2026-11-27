@@ -9,8 +9,8 @@ import (
 type BaseDBSchema struct {
 	Id              bson.ObjectID `bson:"_id" json:"id"`
 	DisplayableName string        `bson:"displayableName" json:"displayableName"`
-	CreatedAt       time.Time     `bson:"createdAt" json:"createdAt"`
-	UpdateAt        time.Time     `bson:"updateAt" json:"updatedAt"`
+	CreatedAt       time.Time     `bson:"createdAt" json:"createdAt" format:"date-time"`
+	UpdateAt        time.Time     `bson:"updateAt" json:"updatedAt" format:"date-time"`
 	Author          bson.ObjectID `bson:"author" json:"author"`
 	LastUpdatedBy   bson.ObjectID `bson:"lastUpdatedBy" json:"lastUpdatedBy"`
 }
